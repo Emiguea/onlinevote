@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 在线投票系统{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5 text-center">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="display-4 mb-3">在线投票系统</h1>
+            <p class="lead text-muted">简单、安全、高效的在线投票解决方案</p>
+        </div>
+    </div>
+
+    {% if topics %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h4 mb-4">
+                <span class="text-primary">●</span> 正在进行的投票
+            </h2>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for topic in topics %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card vote-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-patch-question-fill"></i>
+                        {{ topic.title }}
+                    </h5>
+                    {% if topic.description %}
+                    <p class="card-text text-muted small">{{ topic.description[:100] }}{% if topic.description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <span class="badge {% if topic.vote_type == 'single' %}bg-success{% else %}bg-info{% endif %}">
+                                {% if topic.vote_type == 'single' %}单选{% else %}多选{% endif %}
+                            </span>
+                            {% if topic.is_anonymous %}
+                            <span class="badge bg-warning ms-1">不记名</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">
+                            创建于 {{ topic.created_at.strftime('%Y-%m-%d') }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('vote', topic_id=topic.id) }}" class="btn btn-primary">
+                            参与投票
+                        </a>
+                        <a href="{{ url_for('vote_results', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+                            查看结果
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-lg-6 mx-auto text-center py-5">
+            <div class="display-1 text-muted mb-4">📋</div>
+            <h3 class="text-muted">暂无进行中的投票</h3>
+            <p class="text-muted mt-2">请稍后再来查看</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if expired_topics %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="h4 mb-4">
+                <span class="text-secondary">●</span> 已结束的投票
+            </h2>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for topic in expired_topics %}
+        <div class="col-md-4">
+            <div class="card border-secondary opacity-75">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">{{ topic.title }}</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-secondary">已结束</span>
+                        <a href="{{ url_for('vote_results', topic_id=topic.id) }}" class="small">查看结果</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
