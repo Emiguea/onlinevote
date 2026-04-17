@@ -30,6 +30,9 @@
                             <span class="badge {% if topic.vote_type == 'single' %}bg-success{% else %}bg-info{% endif %}">
                                 {% if topic.vote_type == 'single' %}单选{% else %}多选{% endif %}
                             </span>
+                            {% if topic.is_anonymous %}
+                            <span class="badge bg-warning ms-1">🔒 不记名投票</span>
+                            {% endif %}
                         </div>
                         {% if topic.end_time %}
                         <div class="col-md-6 text-md-end">
@@ -38,6 +41,12 @@
                         </div>
                         {% endif %}
                     </div>
+                    
+                    {% if topic.is_anonymous %}
+                    <div class="alert alert-info mb-4">
+                        <small>🔒 这是一个不记名投票，您的IP地址和浏览信息不会被记录。</small>
+                    </div>
+                    {% endif %}
 
                     <form method="POST">
                         {{ form.hidden_tag() }}

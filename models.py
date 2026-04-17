@@ -18,6 +18,7 @@ class VoteTopic(db.Model):
     vote_type = db.Column(db.String(20), default='single')
     is_active = db.Column(db.Boolean, default=True)
     show_results = db.Column(db.Boolean, default=True)
+    is_anonymous = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     end_time = db.Column(db.DateTime, nullable=True)
     

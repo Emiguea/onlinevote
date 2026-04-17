@@ -56,13 +56,18 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-def check_ip_voted(topic_id, ip_address):
+def check_already_voted(topic_id, ip_address, is_anonymous=False):
     from models import VoteRecord
-    count = VoteRecord.query.filter_by(
-        topic_id=topic_id,
-        ip_address=ip_address
-    ).count()
-    return count >= app.config.get('VOTE_LIMIT_PER_IP', 1)
+    
+    if is_anonymous:
+        voted_topics = session.get('voted_topics', [])
+        return topic_id in voted_topics
+    else:
+        count = VoteRecord.query.filter_by(
+            topic_id=topic_id,
+            ip_address=ip_address
+        ).count()
+        return count >= app.config.get('VOTE_LIMIT_PER_IP', 1)
 
 def check_vote_expired(topic):
     if topic.end_time and datetime.utcnow() > topic.end_time:
@@ -119,7 +124,7 @@ def vote(topic_id):
         return redirect(url_for('index'))
     
     ip_address = request.remote_addr
-    if check_ip_voted(topic_id, ip_address):
+    if check_already_voted(topic_id, ip_address, topic.is_anonymous):
         flash('您已经投过票了', 'warning')
         return redirect(url_for('vote_results', topic_id=topic_id))
     
@@ -165,12 +170,20 @@ def vote(topic_id):
                 option = VoteOption.query.get(option_id)
                 if option and option.topic_id == topic_id:
                     option.vote_count += 1
-                    record = VoteRecord(
-                        topic_id=topic_id,
-                        option_id=option_id,
-                        ip_address=ip_address,
-                        user_agent=request.user_agent.string
-                    )
+                    if topic.is_anonymous:
+                        record = VoteRecord(
+                            topic_id=topic_id,
+                            option_id=option_id,
+                            ip_address='',
+                            user_agent=''
+                        )
+                    else:
+                        record = VoteRecord(
+                            topic_id=topic_id,
+                            option_id=option_id,
+                            ip_address=ip_address,
+                            user_agent=request.user_agent.string
+                        )
                     db.session.add(record)
             else:
                 selected_options = form.options.data
@@ -182,15 +195,30 @@ def vote(topic_id):
                     option = VoteOption.query.get(option_id)
                     if option and option.topic_id == topic_id:
                         option.vote_count += 1
-                        record = VoteRecord(
-                            topic_id=topic_id,
-                            option_id=option_id,
-                            ip_address=ip_address,
-                            user_agent=request.user_agent.string
-                        )
+                        if topic.is_anonymous:
+                            record = VoteRecord(
+                                topic_id=topic_id,
+                                option_id=option_id,
+                                ip_address='',
+                                user_agent=''
+                            )
+                        else:
+                            record = VoteRecord(
+                                topic_id=topic_id,
+                                option_id=option_id,
+                                ip_address=ip_address,
+                                user_agent=request.user_agent.string
+                            )
                         db.session.add(record)
             
             db.session.commit()
+            
+            if topic.is_anonymous:
+                voted_topics = session.get('voted_topics', [])
+                if topic_id not in voted_topics:
+                    voted_topics.append(topic_id)
+                    session['voted_topics'] = voted_topics
+            
             flash('投票成功！感谢您的参与', 'success')
             return redirect(url_for('vote_results', topic_id=topic_id))
             
@@ -277,6 +305,7 @@ def create_topic():
             vote_type=form.vote_type.data,
             is_active=form.is_active.data,
             show_results=form.show_results.data,
+            is_anonymous=form.is_anonymous.data,
             end_time=form.end_time.data
         )
         db.session.add(topic)
@@ -310,6 +339,7 @@ def edit_topic(topic_id):
         topic.vote_type = form.vote_type.data
         topic.is_active = form.is_active.data
         topic.show_results = form.show_results.data
+        topic.is_anonymous = form.is_anonymous.data
         topic.end_time = form.end_time.data
         
         db.session.commit()

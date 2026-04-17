@@ -74,16 +74,23 @@
             </div>
 
             <div class="row mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-check">
                         {{ form.is_active(class="form-check-input") }}
                         {{ form.is_active.label(class="form-check-label") }}
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="form-check">
                         {{ form.show_results(class="form-check-input") }}
                         {{ form.show_results.label(class="form-check-label") }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        {{ form.is_anonymous(class="form-check-input") }}
+                        {{ form.is_anonymous.label(class="form-check-label") }}
+                        <small class="text-muted d-block">不记录投票者IP等信息</small>
                     </div>
                 </div>
             </div>
