@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ topic.title }} - 投票结果{% endblock %}
+{% block title %}{{ topic.title | escape }} - 投票结果{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -15,13 +15,13 @@
 
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">{{ topic.title }}</h6>
+                    <h6 class="mb-0">{{ topic.title | escape }}</h6>
                     <span class="badge bg-secondary">总票数: {{ total_votes }}</span>
                 </div>
                 <div class="card-body">
                     {% if topic.description %}
                     <div class="mb-4 p-3 bg-light rounded">
-                        <p class="mb-0 small">{{ topic.description }}</p>
+                        <p class="mb-0 small">{{ topic.description | escape }}</p>
                     </div>
                     {% endif %}
 
@@ -54,7 +54,7 @@
                                 {% elif loop.index == 3 %}
                                 <span class="text-muted">第3名</span>
                                 {% endif %}
-                                {{ option.content }}
+                                {{ option.content | escape }}
                             </span>
                             <span class="text-muted small">{{ option.vote_count }} 票 ({{ "%.1f"|format(percentage) }}%)</span>
                         </div>

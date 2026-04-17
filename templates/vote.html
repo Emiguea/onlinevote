@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ topic.title }} - 在线投票系统{% endblock %}
+{% block title %}{{ topic.title | escape }} - 在线投票系统{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -15,12 +15,12 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h6 class="mb-0">{{ topic.title }}</h6>
+                    <h6 class="mb-0">{{ topic.title | escape }}</h6>
                 </div>
                 <div class="card-body">
                     {% if topic.description %}
                     <div class="mb-4 p-3 bg-light rounded">
-                        <p class="mb-0 small">{{ topic.description }}</p>
+                        <p class="mb-0 small">{{ topic.description | escape }}</p>
                     </div>
                     {% endif %}
 
@@ -59,7 +59,7 @@
                                 {% for subfield in form.option %}
                                 <label class="list-group-item d-flex align-items-center">
                                     {{ subfield(class="form-check-input me-3") }}
-                                    <span class="form-check-label">{{ subfield.label.text }}</span>
+                                    <span class="form-check-label">{{ subfield.label.text | escape }}</span>
                                 </label>
                                 {% endfor %}
                             </div>
@@ -75,7 +75,7 @@
                                 {% for subfield in form.options %}
                                 <label class="list-group-item d-flex align-items-center">
                                     {{ subfield(class="form-check-input me-3") }}
-                                    <span class="form-check-label">{{ subfield.label.text }}</span>
+                                    <span class="form-check-label">{{ subfield.label.text | escape }}</span>
                                 </label>
                                 {% endfor %}
                             </div>

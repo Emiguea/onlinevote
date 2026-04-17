@@ -20,9 +20,9 @@
         <div class="col-md-6 col-lg-4">
             <div class="card vote-card h-100">
                 <div class="card-body">
-                    <h6 class="card-title">{{ topic.title }}</h6>
+                    <h6 class="card-title">{{ topic.title | escape }}</h6>
                     {% if topic.description %}
-                    <p class="card-text text-muted small mb-3">{{ topic.description[:100] }}{% if topic.description|length > 100 %}...{% endif %}</p>
+                    <p class="card-text text-muted small mb-3">{{ topic.description[:100] | escape }}{% if topic.description|length > 100 %}...{% endif %}</p>
                     {% endif %}
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -67,7 +67,7 @@
             <div class="card border">
                 <div class="card-body py-3">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="small">{{ topic.title }}</span>
+                        <span class="small">{{ topic.title | escape }}</span>
                         <div class="d-flex align-items-center">
                             <span class="badge bg-secondary me-2">已结束</span>
                             <a href="{{ url_for('vote_results', topic_id=topic.id) }}" class="small text-decoration-none">查看</a>

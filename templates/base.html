@@ -256,6 +256,23 @@
         .dropdown-divider {
             margin: 0.25rem 0;
         }
+
+        .table-fixed {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .table-fixed th,
+        .table-fixed td {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .table-fixed td.text-truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body>
