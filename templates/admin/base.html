@@ -5,23 +5,23 @@
     <div class="row">
         <div class="col-md-3 col-lg-2 sidebar">
             <div class="py-4">
-                <h5 class="px-3 text-muted">管理菜单</h5>
-                <nav class="nav flex-column mt-3">
+                <h6 class="px-3 text-muted mb-3">管理菜单</h6>
+                <nav class="nav flex-column">
                     <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" 
                        href="{{ url_for('admin_dashboard') }}">
-                        📊 控制面板
+                        控制面板
                     </a>
                     <a class="nav-link {% if request.endpoint in ['admin_topics', 'create_topic', 'edit_topic', 'manage_options'] %}active{% endif %}" 
                        href="{{ url_for('admin_topics') }}">
-                        📝 投票管理
+                        投票管理
                     </a>
                     <a class="nav-link {% if request.endpoint == 'change_password' %}active{% endif %}" 
                        href="{{ url_for('change_password') }}">
-                        🔐 修改密码
+                        修改密码
                     </a>
                     <hr class="my-2 mx-3">
-                    <a class="nav-link text-danger" href="{{ url_for('logout') }}">
-                        🚪 退出登录
+                    <a class="nav-link" href="{{ url_for('logout') }}">
+                        退出登录
                     </a>
                 </nav>
             </div>

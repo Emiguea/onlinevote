@@ -7,15 +7,15 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">控制面板</a></li>
         <li class="breadcrumb-item"><a href="{{ url_for('admin_topics') }}">投票管理</a></li>
-        <li class="breadcrumb-item active" aria-current="page">编辑投票</li>
+        <li class="breadcrumb-item active">编辑投票</li>
     </ol>
 </nav>
 
-<div class="card shadow">
-    <div class="card-header bg-primary text-white">
-        <h5 class="mb-0">编辑投票主题</h5>
+<div class="card">
+    <div class="card-header">
+        <h6 class="mb-0">编辑投票主题</h6>
     </div>
-    <div class="card-body p-4">
+    <div class="card-body">
         <form method="POST">
             {{ form.hidden_tag() }}
 
@@ -95,9 +95,8 @@
                 </div>
             </div>
 
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i> 
-                如需修改投票选项，请前往 <a href="{{ url_for('manage_options', topic_id=topic.id) }}">选项管理</a> 页面
+            <div class="alert alert-info py-2" role="alert">
+                <small class="mb-0">如需修改投票选项，请前往 <a href="{{ url_for('manage_options', topic_id=topic.id) }}">选项管理</a> 页面</small>
             </div>
 
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
