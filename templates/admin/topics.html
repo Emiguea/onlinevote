@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+
+{% block title %}投票管理 - 在线投票系统{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>投票管理</h2>
+    <a href="{{ url_for('create_topic') }}" class="btn btn-primary">
+        ➕ 创建新投票
+    </a>
+</div>
+
+{% if topics %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>结果可见</th>
+                        <th>创建时间</th>
+                        <th>结束时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for topic in topics %}
+                    <tr>
+                        <td>{{ topic.id }}</td>
+                        <td>{{ topic.title }}</td>
+                        <td>
+                            <span class="badge {% if topic.vote_type == 'single' %}bg-success{% else %}bg-info{% endif %}">
+                                {% if topic.vote_type == 'single' %}单选{% else %}多选{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if topic.is_active %}
+                            <span class="badge bg-success">进行中</span>
+                            {% else %}
+                            <span class="badge bg-secondary">已关闭</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if topic.show_results %}
+                            <span class="badge bg-success">是</span>
+                            {% else %}
+                            <span class="badge bg-warning">否</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ topic.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if topic.end_time %}
+                            {{ topic.end_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                            <span class="text-muted">无限制</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('vote', topic_id=topic.id) }}" class="btn btn-outline-secondary" title="查看投票页面" target="_blank">
+                                    👁️
+                                </a>
+                                <a href="{{ url_for('vote_results', topic_id=topic.id) }}" class="btn btn-outline-info" title="查看结果">
+                                    📊
+                                </a>
+                                <a href="{{ url_for('edit_topic', topic_id=topic.id) }}" class="btn btn-outline-primary" title="编辑">
+                                    ✏️
+                                </a>
+                                <a href="{{ url_for('manage_options', topic_id=topic.id) }}" class="btn btn-outline-secondary" title="管理选项">
+                                    ⚙️
+                                </a>
+                                <form action="{{ url_for('delete_topic', topic_id=topic.id) }}" method="POST" 
+                                      onsubmit="return confirm('确定要删除这个投票主题吗？此操作不可恢复。')"
+                                      style="display: inline;">
+                                    <button type="submit" class="btn btn-outline-danger" title="删除">
+                                        🗑️
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <div class="display-3 text-muted mb-3">📭</div>
+        <h5 class="text-muted">暂无投票主题</h5>
+        <p class="text-muted mt-2">点击上方按钮创建第一个投票主题</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

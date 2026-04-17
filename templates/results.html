@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }} - 投票结果{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">投票结果</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ topic.title }}</h4>
+                        <span class="badge bg-light text-dark">总票数: {{ total_votes }}</span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% if topic.description %}
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <p class="mb-0">{{ topic.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if total_votes > 0 %}
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <div class="display-4 text-primary">{{ total_votes }}</div>
+                            <small class="text-muted">总票数</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="display-4 text-success">{{ options|length }}</div>
+                            <small class="text-muted">选项数</small>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="display-4 text-info">{{ options[0].vote_count if options else 0 }}</div>
+                            <small class="text-muted">最高票</small>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3">投票详情：</h6>
+                    {% for option in options %}
+                    {% set percentage = (option.vote_count / total_votes * 100) if total_votes > 0 else 0 %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>
+                                {% if loop.index == 1 %}
+                                <span class="text-warning">🥇</span>
+                                {% elif loop.index == 2 %}
+                                <span class="text-secondary">🥈</span>
+                                {% elif loop.index == 3 %}
+                                <span class="text-danger">🥉</span>
+                                {% endif %}
+                                {{ option.content }}
+                            </span>
+                            <span class="text-muted">{{ option.vote_count }} 票 ({{ "%.1f"|format(percentage) }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar {% if loop.index == 1 %}bg-success{% else %}bg-primary{% endif %}" 
+                                 role="progressbar" 
+                                 style="width: {{ percentage }}%;" 
+                                 aria-valuenow="{{ percentage }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                {% if percentage >= 15 %}{{ "%.1f"|format(percentage) }}%{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="display-1 text-muted mb-3">📊</div>
+                        <h5 class="text-muted">暂无投票数据</h5>
+                        <p class="text-muted mt-2">成为第一个投票的人吧！</p>
+                        <a href="{{ url_for('vote', topic_id=topic.id) }}" class="btn btn-primary mt-3">
+                            立即投票
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">创建于 {{ topic.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">返回首页</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
