@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }} - 在线投票系统{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">首页</a></li>
+                    <li class="breadcrumb-item active">参与投票</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">{{ topic.title }}</h6>
+                </div>
+                <div class="card-body">
+                    {% if topic.description %}
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <p class="mb-0 small">{{ topic.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <span class="text-muted small">投票类型：</span>
+                            <span class="badge bg-{% if topic.vote_type == 'single' %}success{% else %}info{% endif %}">
+                                {% if topic.vote_type == 'single' %}单选{% else %}多选{% endif %}
+                            </span>
+                            {% if topic.is_anonymous %}
+                            <span class="badge bg-warning ms-1">不记名</span>
+                            {% endif %}
+                        </div>
+                        {% if topic.end_time %}
+                        <div class="col-md-6 text-md-end">
+                            <span class="text-muted small">结束时间：</span>
+                            <span>{{ topic.end_time.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if topic.is_anonymous %}
+                    <div class="alert alert-info mb-4 py-2" role="alert">
+                        <small class="mb-0">这是一个不记名投票，您的IP地址和浏览信息不会被记录。</small>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            <h6 class="mb-3">请选择{% if topic.vote_type == 'multiple' %}（可多选）{% endif %}：</h6>
+                            
+                            {% if topic.vote_type == 'single' %}
+                            <div class="list-group">
+                                {% for subfield in form.option %}
+                                <label class="list-group-item d-flex align-items-center">
+                                    {{ subfield(class="form-check-input me-3") }}
+                                    <span class="form-check-label">{{ subfield.label.text }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% if form.option.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.option.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="list-group">
+                                {% for subfield in form.options %}
+                                <label class="list-group-item d-flex align-items-center">
+                                    {{ subfield(class="form-check-input me-3") }}
+                                    <span class="form-check-label">{{ subfield.label.text }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% if form.options.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.options.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+
+                        {% if config.CAPTCHA_ENABLED %}
+                        <div class="mb-4">
+                            <label class="form-label small">{{ form.captcha.label }}</label>
+                            <div class="d-flex align-items-center">
+                                {{ form.captcha(class="form-control me-3", style="max-width: 200px;", placeholder="请输入验证码") }}
+                                <img src="{{ url_for('captcha') }}" alt="验证码" class="captcha-img" 
+                                     id="captcha-img" onclick="this.src='{{ url_for('captcha') }}?t=' + new Date().getTime()"
+                                     title="点击刷新">
+                            </div>
+                            <small class="text-muted">点击图片可刷新验证码</small>
+                            {% if form.captcha.errors %}
+                            <div class="text-danger small mt-2">
+                                {% for error in form.captcha.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('vote_results', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+                                跳过投票，查看结果
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

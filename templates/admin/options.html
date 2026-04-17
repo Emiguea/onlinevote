@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+
+{% block title %}选项管理 - 在线投票系统{% endblock %}
+
+{% block admin_content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">控制面板</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_topics') }}">投票管理</a></li>
+        <li class="breadcrumb-item active">选项管理</li>
+    </ol>
+</nav>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0">选项管理 - {{ topic.title }}</h6>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <span class="text-muted small">投票类型：</span>
+                <span class="badge bg-{% if topic.vote_type == 'single' %}success{% else %}info{% endif %}">
+                    {% if topic.vote_type == 'single' %}单选{% else %}多选{% endif %}
+                </span>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="text-muted small">状态：</span>
+                {% if topic.is_active %}
+                <span class="badge bg-success">进行中</span>
+                {% else %}
+                <span class="badge bg-secondary">已关闭</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">添加新选项</h6>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('add_option', topic_id=topic.id) }}" method="POST" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" name="content" class="form-control" placeholder="请输入选项内容" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">添加选项</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h6 class="mb-3">已有选项（共 {{ options|length }} 个）</h6>
+        
+        {% if options %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>选项内容</th>
+                        <th>当前票数</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for option in options %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <form action="{{ url_for('edit_option', option_id=option.id) }}" method="POST" class="d-flex">
+                                <input type="text" name="content" value="{{ option.content }}" 
+                                       class="form-control form-control-sm me-2" style="max-width: 300px;" required>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">保存</button>
+                            </form>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ option.vote_count }}</span>
+                        </td>
+                        <td>{{ option.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_option', option_id=option.id) }}" method="POST" 
+                                  onsubmit="return confirm('确定要删除这个选项吗？')" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 bg-light rounded">
+            <p class="text-muted mb-0">暂无选项</p>
+            <small class="text-muted">请在上方添加投票选项</small>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-footer bg-light">
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('edit_topic', topic_id=topic.id) }}" class="btn btn-secondary btn-sm">
+                返回编辑主题
+            </a>
+            <a href="{{ url_for('admin_topics') }}" class="btn btn-outline-secondary btn-sm">
+                返回列表
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
