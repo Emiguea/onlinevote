@@ -8,7 +8,24 @@ from flask import Flask, render_template, redirect, url_for, flash, request, ses
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_wtf import FlaskForm
-from wtforms import SelectMultipleField, widgets, SelectField, PasswordField
+from wtforms import SelectMultipleField, widgets, SelectField, PasswordField, RadioField
+
+class MultiCheckboxField(SelectMultipleField):
+    widget = widgets.ListWidget(prefix_label=False)
+    option_widget = widgets.CheckboxInput()
+    
+    def __iter__(self):
+        opts = dict(widget=self.option_widget, _name=self.name, _form=None, _meta=self.meta)
+        for i, (value, label, selected) in enumerate(self.iter_choices()):
+            opts['_index'] = i
+            if hasattr(self, 'gettext'):
+                opts['gettext'] = self.gettext
+            if hasattr(self, 'ngettext'):
+                opts['ngettext'] = self.ngettext
+            opt = self._Option(label=label, id='%s-%d' % (self.id, i), **opts)
+            opt.process(None, value)
+            opt.checked = selected
+            yield opt
 
 from config import Config
 from extensions import db, login_manager
@@ -165,20 +182,18 @@ def vote(topic_id):
         pass
     
     if topic.vote_type == 'single':
-        setattr(DynamicVoteForm, 'option', SelectField(
+        setattr(DynamicVoteForm, 'option', RadioField(
             '选择选项',
             choices=[(opt.id, opt.content) for opt in options],
             validators=[forms.DataRequired()],
             coerce=int
         ))
     else:
-        setattr(DynamicVoteForm, 'options', SelectMultipleField(
+        setattr(DynamicVoteForm, 'options', MultiCheckboxField(
             '选择选项（可多选）',
             choices=[(opt.id, opt.content) for opt in options],
             validators=[forms.DataRequired()],
-            coerce=int,
-            option_widget=widgets.CheckboxInput(),
-            widget=widgets.ListWidget(prefix_label=False)
+            coerce=int
         ))
     
     form = DynamicVoteForm()
