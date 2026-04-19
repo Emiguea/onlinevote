@@ -351,9 +351,20 @@ def create_topic():
             flash('开始时间必须早于结束时间', 'danger')
             return render_template('admin/create_topic.html', form=form)
         
+        valid_options = []
+        for option_form in form.options:
+            if option_form.content.data and option_form.content.data.strip():
+                content = option_form.content.data.strip()
+                if content not in valid_options:
+                    valid_options.append(content)
+        
+        if len(valid_options) < 2:
+            flash('至少需要2个有效的选项内容', 'danger')
+            return render_template('admin/create_topic.html', form=form)
+        
         topic = VoteTopic(
-            title=form.title.data,
-            description=form.description.data,
+            title=form.title.data.strip() if form.title.data else '',
+            description=form.description.data.strip() if form.description.data else '',
             vote_type=form.vote_type.data,
             is_active=form.is_active.data,
             show_results=form.show_results.data,
@@ -364,13 +375,12 @@ def create_topic():
         db.session.add(topic)
         db.session.flush()
         
-        for option_form in form.options:
-            if option_form.content.data.strip():
-                option = VoteOption(
-                    topic_id=topic.id,
-                    content=option_form.content.data.strip()
-                )
-                db.session.add(option)
+        for content in valid_options:
+            option = VoteOption(
+                topic_id=topic.id,
+                content=content
+            )
+            db.session.add(option)
         
         db.session.commit()
         flash('投票主题创建成功！', 'success')
