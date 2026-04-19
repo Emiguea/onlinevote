@@ -1,0 +1,184 @@
+{% extends "admin/base.html" %}
+
+{% block title %}创建投票 - 在线投票系统{% endblock %}
+
+{% block admin_content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">控制面板</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_topics') }}">投票管理</a></li>
+        <li class="breadcrumb-item active">创建投票</li>
+    </ol>
+</nav>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="mb-0">创建新投票主题</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="voteForm">
+            {{ form.hidden_tag() }}
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label">{{ form.title.label }} <span class="text-danger">*</span></label>
+                    {{ form.title(class="form-control", placeholder="请输入投票标题") }}
+                    {% if form.title.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.title.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label">{{ form.description.label }}</label>
+                    {{ form.description(class="form-control", rows=3, placeholder="请输入投票描述（可选）") }}
+                    {% if form.description.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.description.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.vote_type.label }}</label>
+                    {{ form.vote_type(class="form-select") }}
+                    {% if form.vote_type.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.vote_type.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.start_time.label }}</label>
+                    {{ form.start_time(class="form-control", type="datetime-local") }}
+                    <small class="text-muted">留空则立即开始</small>
+                    {% if form.start_time.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.start_time.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.end_time.label }}</label>
+                    {{ form.end_time(class="form-control", type="datetime-local") }}
+                    <small class="text-muted">留空则不设置结束时间</small>
+                    {% if form.end_time.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.end_time.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="form-check">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label") }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        {{ form.show_results(class="form-check-input") }}
+                        {{ form.show_results.label(class="form-check-label") }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        {{ form.is_anonymous(class="form-check-input") }}
+                        {{ form.is_anonymous.label(class="form-check-label") }}
+                        <small class="text-muted d-block">不记录投票者IP等信息</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">投票选项 <span class="text-danger">*</span></h6>
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addOption()">
+                        添加选项
+                    </button>
+                </div>
+                
+                <div id="optionsContainer">
+                    {% for option_form in form.options %}
+                    <div class="input-group mb-2 option-row">
+                        <span class="input-group-text">选项 {{ loop.index }}</span>
+                        {{ option_form.content(class="form-control", placeholder="请输入选项内容") }}
+                        {% if loop.index > 2 %}
+                        <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+                            删除
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <small class="text-muted">至少需要2个选项</small>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('admin_topics') }}" class="btn btn-secondary">取消</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let optionCount = {{ form.options|length }};
+
+function addOption() {
+    optionCount++;
+    const container = document.getElementById('optionsContainer');
+    const newRow = document.createElement('div');
+    newRow.className = 'input-group mb-2 option-row';
+    newRow.innerHTML = `
+        <span class="input-group-text">选项 ${optionCount}</span>
+        <input class="form-control" id="options-${optionCount-1}-content" name="options-${optionCount-1}-content" placeholder="请输入选项内容" type="text" value="">
+        <button type="button" class="btn btn-outline-danger" onclick="removeOption(this)">
+            删除
+        </button>
+    `;
+    container.appendChild(newRow);
+}
+
+function removeOption(btn) {
+    const row = btn.closest('.option-row');
+    if (document.querySelectorAll('.option-row').length > 2) {
+        row.remove();
+        renumberOptions();
+    } else {
+        alert('至少需要保留2个选项');
+    }
+}
+
+function renumberOptions() {
+    const rows = document.querySelectorAll('.option-row');
+    rows.forEach((row, index) => {
+        const label = row.querySelector('.input-group-text');
+        if (label) {
+            label.textContent = `选项 ${index + 1}`;
+        }
+    });
+}
+</script>
+{% endblock %}
