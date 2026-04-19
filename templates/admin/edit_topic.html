@@ -48,7 +48,7 @@
             </div>
 
             <div class="row mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">{{ form.vote_type.label }}</label>
                     {{ form.vote_type(class="form-select") }}
                     {% if form.vote_type.errors %}
@@ -59,7 +59,19 @@
                     </div>
                     {% endif %}
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                    <label class="form-label">{{ form.start_time.label }}</label>
+                    {{ form.start_time(class="form-control", type="datetime-local") }}
+                    <small class="text-muted">留空则立即开始</small>
+                    {% if form.start_time.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.start_time.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
                     <label class="form-label">{{ form.end_time.label }}</label>
                     {{ form.end_time(class="form-control", type="datetime-local") }}
                     <small class="text-muted">留空则不设置结束时间</small>

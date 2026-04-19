@@ -70,23 +70,52 @@ def check_already_voted(topic_id, ip_address, is_anonymous=False):
         return count >= app.config.get('VOTE_LIMIT_PER_IP', 1)
 
 def check_vote_expired(topic):
-    if topic.end_time and datetime.utcnow() > topic.end_time:
+    now = datetime.utcnow()
+    if topic.start_time and now < topic.start_time:
+        return True
+    if topic.end_time and now > topic.end_time:
         return True
     return not topic.is_active
+
+def check_vote_not_started(topic):
+    now = datetime.utcnow()
+    if topic.start_time and now < topic.start_time:
+        return True
+    return False
 
 @app.route('/')
 def index():
     from models import VoteTopic
     now = datetime.utcnow()
-    topics = VoteTopic.query.filter_by(is_active=True).filter(
+    
+    active_topics = VoteTopic.query.filter_by(is_active=True).filter(
+        (VoteTopic.start_time == None) | (VoteTopic.start_time <= now)
+    ).filter(
         (VoteTopic.end_time == None) | (VoteTopic.end_time > now)
     ).order_by(VoteTopic.created_at.desc()).all()
     
+    upcoming_topics = VoteTopic.query.filter_by(is_active=True).filter(
+        VoteTopic.start_time > now
+    ).order_by(VoteTopic.start_time.asc()).all()
+    
+    expiring_soon_topics = VoteTopic.query.filter_by(is_active=True).filter(
+        VoteTopic.end_time != None,
+        VoteTopic.end_time > now,
+        VoteTopic.end_time <= db.func.datetime(now, '+1 hours')
+    ).order_by(VoteTopic.end_time.asc()).all()
+    
     expired_topics = VoteTopic.query.filter(
-        db.or_(VoteTopic.is_active == False, VoteTopic.end_time <= now)
+        db.or_(
+            VoteTopic.is_active == False,
+            VoteTopic.end_time <= now
+        )
     ).order_by(VoteTopic.created_at.desc()).limit(5).all()
     
-    return render_template('index.html', topics=topics, expired_topics=expired_topics)
+    return render_template('index.html', 
+                         topics=active_topics, 
+                         upcoming_topics=upcoming_topics,
+                         expiring_soon_topics=expiring_soon_topics,
+                         expired_topics=expired_topics)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -118,6 +147,10 @@ def vote(topic_id):
     
     topic = VoteTopic.query.get_or_404(topic_id)
     options = topic.options.order_by(VoteOption.id).all()
+    
+    if check_vote_not_started(topic):
+        flash('该投票尚未开始，请等待开始时间', 'warning')
+        return redirect(url_for('index'))
     
     if check_vote_expired(topic):
         flash('该投票已过期或未启用', 'warning')
@@ -299,6 +332,10 @@ def create_topic():
     if form.validate_on_submit():
         from models import VoteTopic, VoteOption
         
+        if form.start_time.data and form.end_time.data and form.start_time.data >= form.end_time.data:
+            flash('开始时间必须早于结束时间', 'danger')
+            return render_template('admin/create_topic.html', form=form)
+        
         topic = VoteTopic(
             title=form.title.data,
             description=form.description.data,
@@ -306,6 +343,7 @@ def create_topic():
             is_active=form.is_active.data,
             show_results=form.show_results.data,
             is_anonymous=form.is_anonymous.data,
+            start_time=form.start_time.data,
             end_time=form.end_time.data
         )
         db.session.add(topic)
@@ -334,12 +372,17 @@ def edit_topic(topic_id):
     form = forms.EditVoteForm(obj=topic)
     
     if form.validate_on_submit():
+        if form.start_time.data and form.end_time.data and form.start_time.data >= form.end_time.data:
+            flash('开始时间必须早于结束时间', 'danger')
+            return render_template('admin/edit_topic.html', form=form, topic=topic)
+        
         topic.title = form.title.data
         topic.description = form.description.data
         topic.vote_type = form.vote_type.data
         topic.is_active = form.is_active.data
         topic.show_results = form.show_results.data
         topic.is_anonymous = form.is_anonymous.data
+        topic.start_time = form.start_time.data
         topic.end_time = form.end_time.data
         
         db.session.commit()

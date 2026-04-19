@@ -21,6 +21,7 @@ class CreateVoteForm(FlaskForm):
     is_active = BooleanField('立即启用', default=True)
     show_results = BooleanField('显示投票结果', default=True)
     is_anonymous = BooleanField('不记名投票', default=False)
+    start_time = DateTimeField('开始时间', format='%Y-%m-%dT%H:%M', validators=[Optional()])
     end_time = DateTimeField('结束时间', format='%Y-%m-%dT%H:%M', validators=[Optional()])
     options = FieldList(FormField(OptionForm), min_entries=2, label='投票选项')
     submit = SubmitField('创建投票')
@@ -32,6 +33,7 @@ class EditVoteForm(FlaskForm):
     is_active = BooleanField('启用投票', default=True)
     show_results = BooleanField('显示投票结果', default=True)
     is_anonymous = BooleanField('不记名投票', default=False)
+    start_time = DateTimeField('开始时间', format='%Y-%m-%dT%H:%M', validators=[Optional()])
     end_time = DateTimeField('结束时间', format='%Y-%m-%dT%H:%M', validators=[Optional()])
     submit = SubmitField('保存修改')
 

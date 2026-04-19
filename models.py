@@ -20,6 +20,7 @@ class VoteTopic(db.Model):
     show_results = db.Column(db.Boolean, default=True)
     is_anonymous = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    start_time = db.Column(db.DateTime, nullable=True)
     end_time = db.Column(db.DateTime, nullable=True)
     
     options = db.relationship('VoteOption', backref='topic', lazy='dynamic', cascade='all, delete-orphan')
